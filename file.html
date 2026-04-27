@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz Culture Générale 2025-2026</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .quiz-container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 700px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        .quiz-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .quiz-header h1 {
+            color: #1a1a2e;
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+
+        .quiz-header p {
+            color: #666;
+            font-size: 1rem;
+        }
+
+        .category-badge {
+            display: inline-block;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .category-science { background: #e3f2fd; color: #1565c0; }
+        .category-geo { background: #e8f5e9; color: #2e7d32; }
+        .category-tech { background: #fce4ec; color: #c2185b; }
+        .category-histoire { background: #fff3e0; color: #ef6c00; }
+        .category-art { background: #f3e5f5; color: #7b1fa2; }
+        .category-sport { background: #e0f7fa; color: #00838f; }
+        .category-politique { background: #ffebee; color: #c62828; }
+        .category-environnement { background: #e8f5e9; color: #388e3c; }
+
+        .progress-container {
+            background: #e0e0e0;
+            border-radius: 10px;
+            height: 10px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            border-radius: 10px;
+            transition: width 0.5s ease;
+        }
+
+        .progress-text {
+            text-align: center;
+            color: #666;
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+        }
+
+        .question-container {
+            margin-bottom: 30px;
+        }
+
+        .question {
+            font-size: 1.3rem;
+            color: #1a1a2e;
+            margin-bottom: 25px;
+            line-height: 1.6;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option {
+            padding: 18px 20px;
+            background: #f5f5f5;
+            border: 2px solid transparent;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+            color: #333;
+        }
+
+        .option:hover:not(.disabled) {
+            background: #e8e8e8;
+            transform: translateX(5px);
+        }
+
+        .option.selected {
+            border-color: #667eea;
+            background: #eef2ff;
+        }
+
+        .option.correct {
+            background: #c8e6c9;
+            border-color: #4caf50;
+        }
+
+        .option.incorrect {
+            background: #ffcdd2;
+            border-color: #f44336;
+        }
+
+        .option.disabled {
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+
+        .explanation {
+            margin-top: 20px;
+            padding: 20px;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4e8ec 100%);
+            border-radius: 12px;
+            border-left: 4px solid #667eea;
+            display: none;
+        }
+
+        .explanation h4 {
+            color: #1a1a2e;
+            margin-bottom: 10px;
+            font-size: 1rem;
+        }
+
+        .explanation p {
+            color: #555;
+            line-height: 1.6;
+            font-size: 0.95rem;
+        }
+
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 18px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 20px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .results-container {
+            text-align: center;
+            display: none;
+        }
+
+        .score-circle {
+            width: 180px;
+            height: 180px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            margin: 30px auto;
+            color: white;
+        }
+
+        .score-number {
+            font-size: 3rem;
+            font-weight: 700;
+        }
+
+        .score-label {
+            font-size: 1rem;
+            opacity: 0.9;
+        }
+
+        .results-message {
+            font-size: 1.3rem;
+            color: #1a1a2e;
+            margin-bottom: 20px;
+        }
+
+        .results-details {
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        .category-scores {
+            text-align: left;
+            background: #f5f5f5;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .category-scores h4 {
+            margin-bottom: 15px;
+            color: #1a1a2e;
+        }
+
+        .category-score-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .category-score-item:last-child {
+            border-bottom: none;
+        }
+
+        .start-screen {
+            text-align: center;
+        }
+
+        .start-screen h2 {
+            color: #1a1a2e;
+            margin-bottom: 20px;
+        }
+
+        .start-screen p {
+            color: #666;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+
+        .categories-preview {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 30px;
+        }
+
+        .emoji-icon {
+            font-size: 1.5rem;
+            margin-right: 10px;
+        }
+
+        @media (max-width: 500px) {
+            .quiz-container {
+                padding: 25px;
+            }
+            
+            .quiz-header h1 {
+                font-size: 1.5rem;
+            }
+            
+            .question {
+                font-size: 1.1rem;
+            }
+            
+            .score-circle {
+                width: 140px;
+                height: 140px;
+            }
+            
+            .score-number {
+                font-size: 2.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="quiz-container">
+        <div class="quiz-header">
+            <h1>🎯 Quiz Culture Générale</h1>
+            <p>Édition 2025-2026</p>
+        </div>
+
+        <!-- Start Screen -->
+        <div id="start-screen" class="start-screen">
+            <h2>Testez vos connaissances !</h2>
+            <p>32 questions variées sur l'actualité récente et la culture générale. Science, technologie, géopolitique, sport, environnement... Êtes-vous prêt ?</p>
+            <div class="categories-preview">
+                <span class="category-badge category-science">🔬 Sciences</span>
+                <span class="category-badge category-tech">💻 Technologie</span>
+                <span class="category-badge category-geo">🌍 Géopolitique</span>
+                <span class="category-badge category-sport">⚽ Sport</span>
+                <span class="category-badge category-art">🎨 Culture</span>
+                <span class="category-badge category-histoire">📚 Histoire</span>
+                <span class="category-badge category-politique">🏛️ Politique</span>
+                <span class="category-badge category-environnement">🌱 Environnement</span>
+            </div>
+            <button class="btn btn-primary" onclick="startQuiz()">Commencer le Quiz</button>
+        </div>
+
+        <!-- Quiz Screen -->
+        <div id="quiz-screen" style="display: none;">
+            <div class="progress-text">Question <span id="current-q">1</span> sur <span id="total-q">32</span></div>
+            <div class="progress-container">
+                <div class="progress-bar" id="progress-bar"></div>
+            </div>
+            
+            <span class="category-badge" id="category-badge">Catégorie</span>
+            
+            <div class="question-container">
+                <p class="question" id="question-text">Question ici</p>
+                <div class="options" id="options-container"></div>
+            </div>
+
+            <div class="explanation" id="explanation">
+                <h4>💡 Explication</h4>
+                <p id="explanation-text"></p>
+            </div>
+
+            <button class="btn btn-primary" id="next-btn" onclick="nextQuestion()" disabled>
+                Question suivante
+            </button>
+        </div>
+
+        <!-- Results Screen -->
+        <div id="results-screen" class="results-container">
+            <h2>🎉 Quiz terminé !</h2>
+            <div class="score-circle">
+                <span class="score-number" id="final-score">0</span>
+                <span class="score-label">sur 32</span>
+            </div>
+            <p class="results-message" id="results-message"></p>
+            <p class="results-details" id="results-details"></p>
+            
+            <div class="category-scores" id="category-scores"></div>
+            
+            <button class="btn btn-primary" onclick="restartQuiz()">🔄 Rejouer</button>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            // SCIENCES (4 questions)
+            {
+                category: "Sciences",
+                categoryClass: "category-science",
+                question: "En 2025, quelle avancée majeure a été réalisée dans le domaine de la fusion nucléaire ?",
+                options: [
+                    "Premier réacteur à fusion commercialement viable",
+                    "Record de production d'énergie nette maintenue pendant plusieurs minutes",
+                    "Découverte d'un nouveau combustible pour la fusion",
+                    "Abandon définitif du projet ITER"
+                ],
+                correct: 1,
+                explanation: "En 2025, plusieurs installations de fusion nucléaire ont battu des records de production d'énergie nette maintenue, avec notamment le JET en Europe et des avancées significatives du projet ITER, rapprochant la fusion commerciale de la réalité."
+            },
+            {
+                category: "Sciences",
+                categoryClass: "category-science",
+                question: "Quel télescope spatial a fourni les images les plus détaillées de l'atmosphère d'exoplanètes en 2025-2026 ?",
+                options: [
+                    "Hubble",
+                    "James Webb",
+                    "Euclid",
+                    "Kepler"
+                ],
+                correct: 1,
+                explanation: "Le télescope James Webb continue de révolutionner notre compréhension des exoplanètes, détectant des signatures chimiques dans leurs atmosphères qui pourraient indiquer des conditions favorables à la vie."
+            },
+            {
+                category: "Sciences",
+                categoryClass: "category-science",
+                question: "Quelle percée médicale majeure a été annoncée début 2026 concernant le traitement du cancer ?",
+                options: [
+                    "Un vaccin universel contre tous les cancers",
+                    "Des thérapies CAR-T personnalisées plus accessibles et efficaces",
+                    "La disparition complète des chimiothérapies",
+                    "Un médicament oral guérissant tous les cancers du sang"
+                ],
+                correct: 1,
+                explanation: "Les thérapies CAR-T, qui modifient les cellules immunitaires du patient pour attaquer le cancer, sont devenues plus accessibles et efficaces grâce aux avancées en production et personnalisation, offrant des rémissions durables pour plusieurs types de cancers."
+            },
+            {
+                category: "Sciences",
+                categoryClass: "category-science",
+                question: "Quelle mission spatiale a rapporté des échantillons de Mars sur Terre en 2026 ?",
+                options: [
+                    "Mars Sample Return (NASA/ESA)",
+                    "Tianwen-3 (Chine)",
+                    "Aucune mission n'a encore ramené d'échantillons de Mars",
+                    "Starship Mars (SpaceX)"
+                ],
+                correct: 2,
+                explanation: "En avril 2026, aucune mission n'a encore ramené d'échantillons martiens sur Terre. La mission Mars Sample Return de la NASA/ESA est en développement mais a connu des retards, avec un retour prévu pour la fin des années 2030."
+            },
+
+            // TECHNOLOGIE (5 questions)
+            {
+                category: "Technologie",
+                categoryClass: "category-tech",
+                question: "Quel modèle d'IA Claude a été lancé par Anthropic début 2026 ?",
+                options: [
+                    "Claude 3.5 Opus",
+                    "Claude 4.6 Opus et Sonnet",
+                    "Claude 5.0",
+                    "Claude Ultra"
+                ],
+                correct: 1,
+                explanation: "Anthropic a lancé Claude Opus 4.6 le 5 février 2026 et Sonnet 4.6 le 17 février, avec une fenêtre de contexte record d'1 million de tokens, transformant l'IA en véritable 'employé numérique'."
+            },
+            {
+                category: "Technologie",
+                categoryClass: "category-tech",
+                question: "Quelle fonctionnalité unique de Claude AI permet de créer du contenu interactif dans une fenêtre séparée ?",
+                options: [
+                    "Claude Canvas",
+                    "Claude Artifacts",
+                    "Claude Workspace",
+                    "Claude Studio"
+                ],
+                correct: 1,
+                explanation: "Les Artifacts sont une fonctionnalité unique de Claude qui crée automatiquement des documents interactifs, du code et du contenu visuel dans un panneau séparé à droite du chat, permettant de voir les résultats tout en continuant la conversation."
+            },
+            {
+                category: "Technologie",
+                categoryClass: "category-tech",
+                question: "Quelle entreprise a lancé le casque de réalité mixte 'Vision Pro' ?",
+                options: [
+                    "Meta",
+                    "Apple",
+                    "Microsoft",
+                    "Google"
+                ],
+                correct: 1,
+                explanation: "Apple a lancé le Vision Pro, son premier casque de réalité mixte, marquant son entrée dans le marché de la réalité augmentée et virtuelle avec un produit haut de gamme."
+            },
+            {
+                category: "Technologie",
+                categoryClass: "category-tech",
+                question: "Quelle avancée majeure SpaceX a-t-elle réalisée avec Starship en 2025 ?",
+                options: [
+                    "Premier vol habité vers Mars",
+                    "Récupération réussie du booster Super Heavy par la tour de lancement",
+                    "Mise en orbite de 1000 satellites Starlink en un seul vol",
+                    "Construction d'une base lunaire"
+                ],
+                correct: 1,
+                explanation: "SpaceX a réussi la récupération spectaculaire du booster Super Heavy par les 'bras mécaniques' de la tour de lancement (surnommés 'chopsticks'), une première mondiale qui révolutionne la réutilisation des fusées."
+            },
+            {
+                category: "Technologie",
+                categoryClass: "category-tech",
+                question: "Quel nouveau modèle d'IA chinois a émergé comme concurrent majeur de GPT-4 et Claude en 2025-2026 ?",
+                options: [
+                    "Baidu Ernie 5.0",
+                    "DeepSeek et Kimi K2.5",
+                    "Alibaba Qwen Pro",
+                    "Tencent HunyuanAI"
+                ],
+                correct: 1,
+                explanation: "DeepSeek et Kimi K2.5 (de Moonshot AI) sont devenus des concurrents sérieux des modèles occidentaux, offrant des performances comparables avec un excellent rapport qualité/prix et des capacités de recherche d'informations supérieures."
+            },
+
+            // GÉOPOLITIQUE (5 questions)
+            {
+                category: "Géopolitique",
+                categoryClass: "category-geo",
+                question: "Quel événement majeur a marqué le conflit en Ukraine début 2025 ?",
+                options: [
+                    "Signature d'un accord de paix définitif",
+                    "Intensification des négociations de cessez-le-feu",
+                    "Retrait total des troupes russes",
+                    "Adhésion de l'Ukraine à l'OTAN"
+                ],
+                correct: 1,
+                explanation: "Début 2025, les efforts diplomatiques se sont intensifiés avec diverses propositions de cessez-le-feu et de négociations, bien qu'aucun accord définitif n'ait été conclu."
+            },
+            {
+                category: "Géopolitique",
+                categoryClass: "category-geo",
+                question: "Quel pays a rejoint le groupe des BRICS en 2024 ?",
+                options: [
+                    "Mexique",
+                    "Indonésie",
+                    "Égypte",
+                    "Turquie"
+                ],
+                correct: 2,
+                explanation: "L'Égypte fait partie des pays ayant rejoint les BRICS lors de l'élargissement de 2024, aux côtés de l'Éthiopie, de l'Iran et des Émirats arabes unis, renforçant ce bloc économique alternatif."
+            },
+            {
+                category: "Géopolitique",
+                categoryClass: "category-geo",
+                question: "Quelle crise humanitaire majeure a particulièrement marqué l'actualité 2024-2025 au Moyen-Orient ?",
+                options: [
+                    "La guerre civile au Yémen",
+                    "Le conflit à Gaza suite aux attaques du 7 octobre 2023",
+                    "La crise des réfugiés syriens",
+                    "Le conflit au Liban"
+                ],
+                correct: 1,
+                explanation: "Le conflit à Gaza, déclenché par les attaques du Hamas le 7 octobre 2023, a provoqué une crise humanitaire majeure avec des dizaines de milliers de victimes et des déplacements massifs de population."
+            },
+            {
+                category: "Géopolitique",
+                categoryClass: "category-geo",
+                question: "Quel événement politique majeur a eu lieu aux États-Unis en novembre 2024 ?",
+                options: [
+                    "Réélection de Joe Biden",
+                    "Élection de Donald Trump pour un second mandat",
+                    "Victoire de Kamala Harris",
+                    "Élection d'un candidat indépendant"
+                ],
+                correct: 1,
+                explanation: "Donald Trump a remporté l'élection présidentielle américaine de novembre 2024, devenant le second président américain à effectuer deux mandats non consécutifs après Grover Cleveland."
+            },
+            {
+                category: "Géopolitique",
+                categoryClass: "category-geo",
+                question: "Quelle organisation internationale a célébré son 80e anniversaire en 2025 ?",
+                options: [
+                    "L'OTAN",
+                    "L'ONU",
+                    "L'Union européenne",
+                    "Le FMI"
+                ],
+                correct: 1,
+                explanation: "L'Organisation des Nations Unies (ONU), fondée le 24 octobre 1945, a célébré son 80e anniversaire en 2025, dans un contexte de défis majeurs pour le multilatéralisme."
+            },
+
+            // SPORT (5 questions)
+            {
+                category: "Sport",
+                categoryClass: "category-sport",
+                question: "Quelle ville a accueilli les Jeux Olympiques d'été 2024 ?",
+                options: [
+                    "Los Angeles",
+                    "Tokyo",
+                    "Paris",
+                    "Brisbane"
+                ],
+                correct: 2,
+                explanation: "Paris a accueilli les Jeux Olympiques d'été 2024, 100 ans après les derniers JO parisiens de 1924, avec des sites emblématiques comme le Stade de France et la Tour Eiffel."
+            },
+            {
+                category: "Sport",
+                categoryClass: "category-sport",
+                question: "Quelle équipe a remporté la Coupe du Monde de Rugby 2023 ?",
+                options: [
+                    "Nouvelle-Zélande",
+                    "Afrique du Sud",
+                    "France",
+                    "Angleterre"
+                ],
+                correct: 1,
+                explanation: "L'Afrique du Sud a remporté sa 4e Coupe du Monde de Rugby en battant la Nouvelle-Zélande en finale, devenant l'équipe la plus titrée de l'histoire de la compétition."
+            },
+            {
+                category: "Sport",
+                categoryClass: "category-sport",
+                question: "Quel pays accueillera la Coupe du Monde de football 2026 ?",
+                options: [
+                    "Qatar",
+                    "États-Unis, Canada et Mexique",
+                    "Arabie Saoudite",
+                    "Australie"
+                ],
+                correct: 1,
+                explanation: "La Coupe du Monde 2026 sera co-organisée par les États-Unis, le Canada et le Mexique, une première avec trois pays hôtes et un format élargi à 48 équipes."
+            },
+            {
+                category: "Sport",
+                categoryClass: "category-sport",
+                question: "Quel joueur de tennis a dominé les tournois du Grand Chelem masculin en 2024-2025 ?",
+                options: [
+                    "Novak Djokovic",
+                    "Carlos Alcaraz",
+                    "Jannik Sinner",
+                    "Daniil Medvedev"
+                ],
+                correct: 2,
+                explanation: "Jannik Sinner s'est imposé comme le nouveau numéro 1 mondial, remportant plusieurs titres majeurs dont l'Open d'Australie, marquant l'émergence d'une nouvelle génération dominante."
+            },
+            {
+                category: "Sport",
+                categoryClass: "category-sport",
+                question: "Quelle équipe a remporté la Ligue des Champions UEFA 2024 ?",
+                options: [
+                    "Manchester City",
+                    "Real Madrid",
+                    "Bayern Munich",
+                    "Paris Saint-Germain"
+                ],
+                correct: 1,
+                explanation: "Le Real Madrid a remporté sa 15e Ligue des Champions en 2024, consolidant son statut de club le plus titré de la compétition."
+            },
+
+            // CULTURE & ART (4 questions)
+            {
+                category: "Culture & Art",
+                categoryClass: "category-art",
+                question: "Quel film a remporté l'Oscar du meilleur film en 2024 ?",
+                options: [
+                    "Barbie",
+                    "Oppenheimer",
+                    "Killers of the Flower Moon",
+                    "Poor Things"
+                ],
+                correct: 1,
+                explanation: "Oppenheimer de Christopher Nolan a remporté l'Oscar du meilleur film en 2024, raflant 7 statuettes dont meilleur réalisateur et meilleur acteur pour Cillian Murphy."
+            },
+            {
+                category: "Culture & Art",
+                categoryClass: "category-art",
+                question: "Quel artiste a battu des records de ventes avec sa tournée mondiale 'Eras Tour' ?",
+                options: [
+                    "Beyoncé",
+                    "Taylor Swift",
+                    "Ed Sheeran",
+                    "Bad Bunny"
+                ],
+                correct: 1,
+                explanation: "Taylor Swift a battu tous les records avec sa tournée 'Eras Tour', devenant la première tournée à dépasser le milliard de dollars de recettes et créant un phénomène culturel mondial."
+            },
+            {
+                category: "Culture & Art",
+                categoryClass: "category-art",
+                question: "Quel événement littéraire majeur a marqué l'actualité française en 2025 ?",
+                options: [
+                    "Décès de Michel Houellebecq",
+                    "Nobel de littérature pour Annie Ernaux",
+                    "Controverses autour de l'IA dans l'édition",
+                    "Record de ventes pour un roman français"
+                ],
+                correct: 2,
+                explanation: "L'année 2025 a été marquée par des débats intenses sur l'utilisation de l'IA dans le monde de l'édition, avec des controverses sur des livres partiellement ou entièrement générés par IA."
+            },
+            {
+                category: "Culture & Art",
+                categoryClass: "category-art",
+                question: "Quelle série télévisée a dominé les audiences mondiales en 2025 ?",
+                options: [
+                    "House of the Dragon Saison 2",
+                    "The Last of Us Saison 2",
+                    "Squid Game Saison 2",
+                    "Stranger Things Saison 5"
+                ],
+                correct: 2,
+                explanation: "Squid Game Saison 2, sortie fin 2024/début 2025, a confirmé le phénomène mondial de la série coréenne, battant de nouveaux records d'audience sur Netflix."
+            },
+
+            // HISTOIRE RÉCENTE (3 questions)
+            {
+                category: "Histoire récente",
+                categoryClass: "category-histoire",
+                question: "Quelle personnalité politique française historique est décédée en 2024 ?",
+                options: [
+                    "Valéry Giscard d'Estaing",
+                    "Jacques Delors",
+                    "Alain Juppé",
+                    "Michel Rocard"
+                ],
+                correct: 1,
+                explanation: "Jacques Delors, ancien président de la Commission européenne et figure majeure de la construction européenne, est décédé le 27 décembre 2024 à l'âge de 98 ans."
+            },
+            {
+                category: "Histoire récente",
+                categoryClass: "category-histoire",
+                question: "Quel anniversaire historique a été commémoré en Europe en 2025 ?",
+                options: [
+                    "50 ans de la chute du mur de Berlin",
+                    "80 ans de la fin de la Seconde Guerre mondiale",
+                    "100 ans du Traité de Rome",
+                    "75 ans de la Déclaration Schuman"
+                ],
+                correct: 1,
+                explanation: "L'année 2025 a marqué le 80e anniversaire de la fin de la Seconde Guerre mondiale (8 mai 1945), donnant lieu à de nombreuses commémorations à travers l'Europe."
+            },
+            {
+                category: "Histoire récente",
+                categoryClass: "category-histoire",
+                question: "Quel ancien dirigeant mondial influent est décédé en 2023 ?",
+                options: [
+                    "Silvio Berlusconi",
+                    "Henry Kissinger",
+                    "Les deux",
+                    "Aucun des deux"
+                ],
+                correct: 2,
+                explanation: "2023 a vu le décès de deux figures majeures : Silvio Berlusconi (juin 2023) et Henry Kissinger (novembre 2023), marquant la fin d'une ère politique internationale."
+            },
+
+            // POLITIQUE FRANÇAISE (3 questions)
+            {
+                category: "Politique française",
+                categoryClass: "category-politique",
+                question: "Qui est devenu Premier ministre français en décembre 2024 ?",
+                options: [
+                    "Gabriel Attal",
+                    "Michel Barnier",
+                    "François Bayrou",
+                    "Édouard Philippe"
+                ],
+                correct: 2,
+                explanation: "François Bayrou a été nommé Premier ministre le 13 décembre 2024, succédant à Michel Barnier après la chute de son gouvernement suite à une motion de censure."
+            },
+            {
+                category: "Politique française",
+                categoryClass: "category-politique",
+                question: "Quel événement politique majeur a eu lieu en France à l'été 2024 ?",
+                options: [
+                    "Élection présidentielle anticipée",
+                    "Dissolution de l'Assemblée nationale et législatives anticipées",
+                    "Référendum sur l'Europe",
+                    "Démission du président Macron"
+                ],
+                correct: 1,
+                explanation: "Emmanuel Macron a dissous l'Assemblée nationale le 9 juin 2024, entraînant des élections législatives anticipées qui ont abouti à une Assemblée fragmentée sans majorité absolue."
+            },
+            {
+                category: "Politique française",
+                categoryClass: "category-politique",
+                question: "Quel âge minimum de départ à la retraite a été fixé par la réforme de 2023 en France ?",
+                options: [
+                    "62 ans",
+                    "63 ans",
+                    "64 ans",
+                    "65 ans"
+                ],
+                correct: 2,
+                explanation: "La réforme des retraites de 2023, adoptée via l'article 49.3, a repoussé l'âge légal de départ à la retraite de 62 à 64 ans, provoquant d'importantes manifestations."
+            },
+
+            // ENVIRONNEMENT (3 questions)
+            {
+                category: "Environnement",
+                categoryClass: "category-environnement",
+                question: "Quelle année a été la plus chaude jamais enregistrée au niveau mondial ?",
+                options: [
+                    "2022",
+                    "2023",
+                    "2024",
+                    "2025"
+                ],
+                correct: 2,
+                explanation: "2024 a été confirmée comme l'année la plus chaude jamais enregistrée, dépassant le record de 2023, avec une température moyenne mondiale dépassant 1,5°C au-dessus des niveaux préindustriels."
+            },
+            {
+                category: "Environnement",
+                categoryClass: "category-environnement",
+                question: "Quel accord international majeur sur la biodiversité a été conclu en 2022 ?",
+                options: [
+                    "Accord de Paris II",
+                    "Cadre mondial de Kunming-Montréal",
+                    "Traité de Glasgow",
+                    "Protocole de Dubai"
+                ],
+                correct: 1,
+                explanation: "Le Cadre mondial de Kunming-Montréal pour la biodiversité, adopté à la COP15, fixe l'objectif de protéger 30% des terres et des océans d'ici 2030 ('30x30')."
+            },
+            {
+                category: "Environnement",
+                categoryClass: "category-environnement",
+                question: "Quelle source d'énergie renouvelable a connu la croissance la plus rapide en 2024-2025 ?",
+                options: [
+                    "L'éolien offshore",
+                    "Le solaire photovoltaïque",
+                    "L'hydroélectricité",
+                    "La géothermie"
+                ],
+                correct: 1,
+                explanation: "Le solaire photovoltaïque a connu une croissance record, représentant plus de 75% des nouvelles capacités électriques installées dans le monde, porté par la baisse continue des coûts."
+            }
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+        let answered = false;
+        let categoryScores = {};
+
+        function shuffleArray(array) {
+            const shuffled = [...array];
+            for (let i = shuffled.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+            }
+            return shuffled;
+        }
+
+        let shuffledQuestions = [];
+
+        function startQuiz() {
+            shuffledQuestions = shuffleArray(questions);
+            currentQuestion = 0;
+            score = 0;
+            categoryScores = {};
+            
+            document.getElementById('start-screen').style.display = 'none';
+            document.getElementById('quiz-screen').style.display = 'block';
+            document.getElementById('results-screen').style.display = 'none';
+            document.getElementById('total-q').textContent = shuffledQuestions.length;
+            
+            showQuestion();
+        }
+
+        function showQuestion() {
+            answered = false;
+            const q = shuffledQuestions[currentQuestion];
+            
+            document.getElementById('current-q').textContent = currentQuestion + 1;
+            document.getElementById('progress-bar').style.width = `${((currentQuestion) / shuffledQuestions.length) * 100}%`;
+            
+            const badge = document.getElementById('category-badge');
+            badge.textContent = q.category;
+            badge.className = `category-badge ${q.categoryClass}`;
+            
+            document.getElementById('question-text').textContent = q.question;
+            
+            const optionsContainer = document.getElementById('options-container');
+            optionsContainer.innerHTML = '';
+            
+            q.options.forEach((option, index) => {
+                const optionDiv = document.createElement('div');
+                optionDiv.className = 'option';
+                optionDiv.textContent = option;
+                optionDiv.onclick = () => selectOption(index);
+                optionsContainer.appendChild(optionDiv);
+            });
+            
+            document.getElementById('explanation').style.display = 'none';
+            document.getElementById('next-btn').disabled = true;
+            document.getElementById('next-btn').textContent = 
+                currentQuestion === shuffledQuestions.length - 1 ? 'Voir les résultats' : 'Question suivante';
+        }
+
+        function selectOption(index) {
+            if (answered) return;
+            answered = true;
+            
+            const q = shuffledQuestions[currentQuestion];
+            const options = document.querySelectorAll('.option');
+            
+            options.forEach((opt, i) => {
+                opt.classList.add('disabled');
+                if (i === q.correct) {
+                    opt.classList.add('correct');
+                } else if (i === index && index !== q.correct) {
+                    opt.classList.add('incorrect');
+                }
+            });
+            
+            if (index === q.correct) {
+                score++;
+                if (!categoryScores[q.category]) {
+                    categoryScores[q.category] = { correct: 0, total: 0 };
+                }
+                categoryScores[q.category].correct++;
+            }
+            
+            if (!categoryScores[q.category]) {
+                categoryScores[q.category] = { correct: 0, total: 0 };
+            }
+            categoryScores[q.category].total++;
+            
+            document.getElementById('explanation').style.display = 'block';
+            document.getElementById('explanation-text').textContent = q.explanation;
+            document.getElementById('next-btn').disabled = false;
+        }
+
+        function nextQuestion() {
+            currentQuestion++;
+            if (currentQuestion >= shuffledQuestions.length) {
+                showResults();
+            } else {
+                showQuestion();
+            }
+        }
+
+        function showResults() {
+            document.getElementById('quiz-screen').style.display = 'none';
+            document.getElementById('results-screen').style.display = 'block';
+            
+            const percentage = Math.round((score / shuffledQuestions.length) * 100);
+            document.getElementById('final-score').textContent = score;
+            
+            let message, details;
+            if (percentage >= 90) {
+                message = "🏆 Exceptionnel !";
+                details = "Vous êtes incollable sur l'actualité 2025-2026 !";
+            } else if (percentage >= 75) {
+                message = "🌟 Excellent !";
+                details = "Vous suivez très bien l'actualité mondiale !";
+            } else if (percentage >= 60) {
+                message = "👍 Bien joué !";
+                details = "Vous avez de bonnes connaissances générales.";
+            } else if (percentage >= 40) {
+                message = "📚 Pas mal !";
+                details = "Continuez à vous informer sur l'actualité.";
+            } else {
+                message = "🎯 À améliorer";
+                details = "Suivez davantage l'actualité pour progresser !";
+            }
+            
+            document.getElementById('results-message').textContent = message;
+            document.getElementById('results-details').textContent = details;
+            
+            const categoryScoresDiv = document.getElementById('category-scores');
+            categoryScoresDiv.innerHTML = '<h4>📊 Scores par catégorie</h4>';
+            
+            for (const [category, data] of Object.entries(categoryScores)) {
+                const item = document.createElement('div');
+                item.className = 'category-score-item';
+                item.innerHTML = `
+                    <span>${category}</span>
+                    <span>${data.correct}/${data.total}</span>
+                `;
+                categoryScoresDiv.appendChild(item);
+            }
+        }
+
+        function restartQuiz() {
+            document.getElementById('results-screen').style.display = 'none';
+            document.getElementById('start-screen').style.display = 'block';
+        }
+    </script>
+</body>
+</html>
